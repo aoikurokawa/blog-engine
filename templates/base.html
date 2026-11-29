@@ -21,37 +21,56 @@
     </script>
 </head>
 
-<body class="flex flex-col justify-between min-h-screen font-sans leading-normal tracking-normal bg-white text-gray-800 dark:bg-gray-900 dark:text-gray-200 transition-colors">
-    <button id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"
-        class="fixed top-2 right-4 z-10 p-2 rounded-full text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">
-        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-        </svg>
-        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" />
-            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
-        </svg>
-    </button>
-    <div class="h-16">{% block header %}{% endblock header %}</div>
+<body class="flex flex-col min-h-screen font-sans leading-normal tracking-normal antialiased bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-200 transition-colors">
+    {% block progress %}{% endblock progress %}
 
-    <main class="container flex-1 w-full md:max-w-3xl mx-auto overflow-x-hidden">
+    <header class="sticky top-0 z-20 border-b border-slate-200/70 bg-white/70 backdrop-blur dark:border-slate-800/70 dark:bg-slate-950/70">
+        <nav class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 md:px-6">
+            <a href="/" class="group flex items-center gap-2 font-bold tracking-tight">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-sm text-white shadow-md shadow-indigo-500/30">B</span>
+                <span class="text-lg group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Blog</span>
+            </a>
+            <div class="flex items-center gap-1">
+                {% block nav %}
+                <a href="/" class="rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white transition-colors">Posts</a>
+                {% endblock nav %}
+                <button id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"
+                    class="rounded-full p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors">
+                    <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                    </svg>
+                    <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+                    </svg>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-1 w-full overflow-x-hidden">
         {% block content %}{% endblock content %}
     </main>
+
     {% block footer %}
-    <div class="flex w-full h-20 justify-center items-center">
-        &copy; 2025 by <a class="pl-2" href="https://awesomeblog.com/">Blog</a>.
-    </div>
+    <footer class="mt-16 border-t border-slate-200 dark:border-slate-800">
+        <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 py-8 text-sm text-slate-500 dark:text-slate-400 md:flex-row md:px-6">
+            <p>&copy; <span id="year">2025</span> Blog. All rights reserved.</p>
+            <a href="#" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Back to top &uarr;</a>
+        </div>
+    </footer>
     {% endblock footer %}
+
+    <script src="/static/js/highlight.min.js"></script>
+    <script>
+        if (window.hljs) { hljs.highlightAll(); }
+        document.getElementById('year').textContent = new Date().getFullYear();
+        document.getElementById('theme-toggle').addEventListener('click', function () {
+            var isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+    </script>
+    {% block scripts %}{% endblock scripts %}
 </body>
 
-<script src="/static/js/highlight.min.js"></script>
-<script>hljs.highlightAll();</script>
-<script>
-    document.getElementById('theme-toggle').addEventListener('click', function () {
-        var isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    });
-</script>
-
 </html>
-
