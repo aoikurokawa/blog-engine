@@ -33,7 +33,7 @@ pub async fn index() -> Result<warp::http::Response<String>, Rejection> {
             return Ok(err_response);
         }
     };
-    frontmatters.sort_by(|a, b| b.order.cmp(&a.order));
+    frontmatters.sort_by_key(|a| std::cmp::Reverse(a.order));
 
     context.insert("posts", &frontmatters);
 
