@@ -1,26 +1,80 @@
 {% extends "base.html" %}
 
-{% block title %}{{ meta_data.title }} | by {{ meta_data.author }} {% endblock title %}
+{% block title %}{{ meta_data.title }} | by {{ meta_data.author }}{% endblock title %}
 
-{% block header %}
-<div class="relative mt-2 ml-4 flex w-full justify-center">
-    <a class="absolute left-0 underline" href="/">Go back</a>
-    <p class="hidden md:inline text-lg">{{ meta_data.title }}</p>
+{% block progress %}
+<div class="fixed inset-x-0 top-0 z-30 h-1 bg-transparent" aria-hidden="true">
+    <div id="reading-progress" class="h-full w-0 bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-sky-500"></div>
 </div>
-{% endblock header %}
+{% endblock progress %}
+
+{% block nav %}
+<a href="/" class="rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white transition-colors">&larr; All posts</a>
+{% endblock nav %}
 
 {% block content %}
-    <article 
-        id="article-content"
-        class="prose lg:prose-xl"
-    >
+<header class="relative isolate overflow-hidden border-b border-slate-200 dark:border-slate-800">
+    <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div class="absolute left-1/2 top-[-12rem] h-[24rem] w-[48rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-indigo-400/25 via-fuchsia-400/15 to-sky-400/25 blur-3xl dark:from-indigo-600/20 dark:via-fuchsia-600/10 dark:to-sky-600/20"></div>
+    </div>
+    <div class="mx-auto max-w-3xl px-4 pt-16 pb-12 md:px-6">
+        <div class="flex flex-wrap gap-2">
+            {% for tag in meta_data.tags %}
+            <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">#{{ tag }}</span>
+            {% endfor %}
+        </div>
+        <h1 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white md:text-5xl">
+            {{ meta_data.title }}
+        </h1>
+        {% if meta_data.description and meta_data.description != meta_data.title %}
+        <p class="mt-4 text-lg text-slate-600 dark:text-slate-400">{{ meta_data.description }}</p>
+        {% endif %}
+        <div class="mt-8 flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
+            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 font-semibold uppercase text-white">{{ meta_data.author | truncate(length=1, end="") }}</span>
+            <div>
+                <p class="font-medium text-slate-800 dark:text-slate-200">{{ meta_data.author }}</p>
+                <p><time>{{ meta_data.posted }}</time> &middot; {{ meta_data.estimated_reading_time }} min read</p>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="mx-auto max-w-3xl px-4 pt-12 md:px-6">
+    <article id="article-content"
+        class="prose prose-slate max-w-none lg:prose-lg dark:prose-invert
+               prose-headings:scroll-mt-24 prose-headings:font-bold prose-headings:tracking-tight
+               prose-a:text-indigo-600 prose-a:no-underline hover:prose-a:underline dark:prose-a:text-indigo-400
+               prose-blockquote:border-l-indigo-500 prose-blockquote:bg-indigo-50/50 prose-blockquote:py-1 prose-blockquote:not-italic dark:prose-blockquote:bg-indigo-500/5
+               prose-code:rounded prose-code:bg-slate-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-medium prose-code:before:content-none prose-code:after:content-none dark:prose-code:bg-slate-800
+               prose-pre:rounded-xl prose-pre:border prose-pre:border-slate-800 prose-pre:bg-slate-900 prose-pre:shadow-lg
+               prose-img:rounded-xl prose-img:shadow-md
+               prose-table:text-sm prose-th:bg-slate-100 prose-th:px-3 prose-th:py-2 prose-td:px-3 dark:prose-th:bg-slate-800">
         {{ post | safe }}
     </article>
+
+    <div class="mt-16 rounded-2xl border border-slate-200 bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900">
+        <p class="text-slate-600 dark:text-slate-400">Thanks for reading!</p>
+        <a href="/" class="mt-3 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 px-5 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/30 transition hover:shadow-lg hover:shadow-indigo-500/40">
+            &larr; Read more posts
+        </a>
+    </div>
+</div>
 {% endblock content %}
 
-{% block footer %}
-    <div class="flex w-full h-full justify-center items-center">
-        &copy; 2025 by <a class="pl-2" href="https://awesomeblog.com/">Developer Man</a>.
-    </div>
-{% endblock footer %}
-
+{% block scripts %}
+<script>
+    (function () {
+        var bar = document.getElementById('reading-progress');
+        var article = document.getElementById('article-content');
+        function update() {
+            var rect = article.getBoundingClientRect();
+            var total = rect.height - window.innerHeight;
+            var pct = total > 0 ? Math.min(100, Math.max(0, (-rect.top / total) * 100)) : 100;
+            bar.style.width = pct + '%';
+        }
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+    })();
+</script>
+{% endblock scripts %}

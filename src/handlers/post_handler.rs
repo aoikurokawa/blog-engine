@@ -11,6 +11,10 @@ pub async fn post(post_name: String) -> Result<warp::http::Response<String>, Rej
     let mut context = tera::Context::new();
     let mut options = Options::empty();
     options.insert(Options::ENABLE_HEADING_ATTRIBUTES);
+    options.insert(Options::ENABLE_TABLES);
+    options.insert(Options::ENABLE_FOOTNOTES);
+    options.insert(Options::ENABLE_STRIKETHROUGH);
+    options.insert(Options::ENABLE_TASKLISTS);
 
     let markdown_input = match extract_markdown(&post_name) {
         Ok(s) => s,
